@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sendButton = document.getElementById('send-button');
 
     // Function to add a message to the chat
-    function addMessage(content, isUser = false) {
+    function addMessage(content, isUser = false, hasAction = false) {
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
         
@@ -18,6 +18,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         messageDiv.appendChild(messageContent);
+        
+        // Add action button if needed
+        if (hasAction) {
+            const actionButton = document.createElement('button');
+            actionButton.className = 'excel-download-btn';
+            actionButton.innerHTML = '📥 Tải file Excel';
+            actionButton.onclick = function() {
+                // Open the Excel file in a new window
+                window.open('/generate-excel', '_blank');
+                
+                // Add a confirmation message
+                const confirmationMessage = document.createElement('div');
+                confirmationMessage.className = 'download-status';
+                confirmationMessage.innerHTML = '<span class="success-message">✅ Đã bắt đầu tải xuống file Excel</span>';
+                messageContent.appendChild(confirmationMessage);
+            };
+            messageContent.appendChild(actionButton);
+        }
+        
         chatMessages.appendChild(messageDiv);
         
         // Auto scroll to the bottom
@@ -37,39 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const data = await response.json();
             
-            // Check if there's a download URL
-            if (data.download_url) {
-                // First add the message to the chat with downloading indicator
-                const downloadingMessageContent = `
-                    <span class="downloading">⬇️ Đang tạo file Excel và bắt đầu tải xuống tự động...</span>
-                `;
-                addMessage(downloadingMessageContent);
-                
-                // Create a hidden iframe to trigger the download
-                const downloadContainer = document.getElementById('download-container');
-                downloadContainer.innerHTML = ''; // Clear previous downloads
-                
-                // Create and trigger an automatic download
-                const downloadLink = document.createElement('a');
-                downloadLink.href = data.download_url;
-                downloadLink.setAttribute('download', data.filename);
-                downloadLink.style.display = 'none';
-                downloadContainer.appendChild(downloadLink);
-                
-                // Trigger the download
-                downloadLink.click();
-                
-                // Add a message with confirmation and backup download link
-                setTimeout(() => {
-                    const botResponse = `
-                        <span style="color: #4CAF50; font-weight: bold;">✅ File Excel đã được tạo và tự động tải xuống.</span>
-                        <br><br>
-                        Nếu tải xuống không tự động bắt đầu, hãy nhấn vào liên kết này:
-                        <br>
-                        <a href="${data.download_url}" class="download-button">Tải xuống file ${data.filename}</a>
-                    `;
-                    addMessage(botResponse);
-                }, 2000);
+            // Check if there's an action button to be added
+            if (data.action_button && data.file_action === 'excel') {
+                addMessage(data.message, false, true);
             } else {
                 addMessage(data.message);
             }

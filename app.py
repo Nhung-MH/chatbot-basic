@@ -26,41 +26,50 @@ def chat():
             'message': 'Xin chào! Tôi có thể giúp gì cho bạn?'
         })
     elif 'tạo file excel' in user_message or 'xuất file excel' in user_message or 'xuất excel' in user_message:
-        # Generate a unique filename
-        filename = f"excel_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{str(uuid.uuid4())[:8]}.xlsx"
-        filepath = os.path.join(EXCEL_DIR, filename)
-        
-        # Create a simple Excel workbook
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "Data"
-        
-        # Add headers
-        ws['A1'] = "ID"
-        ws['B1'] = "Name"
-        ws['C1'] = "Date"
-        
-        # Add some sample data
-        for i in range(2, 11):
-            ws[f'A{i}'] = i-1
-            ws[f'B{i}'] = f"Item {i-1}"
-            ws[f'C{i}'] = datetime.now().strftime("%Y-%m-%d")
-        
-        # Save the workbook
-        wb.save(filepath)
-        
-        download_url = f"/download/{filename}"
-        
+        # Return direct link to generate Excel file
         return jsonify({
-            'message': 'Đang chuẩn bị tải xuống tự động file Excel...',
-            'download_url': download_url,
-            'filename': filename,
-            'auto_download': True
+            'message': 'Nhấn vào nút dưới đây để tải file Excel:',
+            'file_action': 'excel',
+            'action_button': True
         })
     else:
         return jsonify({
             'message': 'Tôi có thể giúp bạn tạo và tải xuống file Excel. Hãy nhắn "Xuất file Excel" để thử nhé!'
         })
+
+@app.route('/generate-excel', methods=['GET'])
+def generate_excel():
+    """Generate Excel file and send it directly to the user"""
+    # Generate a unique filename
+    filename = f"excel_data_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+    
+    # Create the workbook in memory
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Data"
+    
+    # Add headers
+    ws['A1'] = "ID"
+    ws['B1'] = "Name"
+    ws['C1'] = "Date"
+    
+    # Add some sample data
+    for i in range(2, 11):
+        ws[f'A{i}'] = i-1
+        ws[f'B{i}'] = f"Item {i-1}"
+        ws[f'C{i}'] = datetime.now().strftime("%Y-%m-%d")
+    
+    # Save to a temporary file
+    temp_filepath = os.path.join(EXCEL_DIR, filename)
+    wb.save(temp_filepath)
+    
+    # Send the file directly as a download
+    return send_file(
+        temp_filepath, 
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
 
 @app.route('/download/<filename>')
 def download_file(filename):

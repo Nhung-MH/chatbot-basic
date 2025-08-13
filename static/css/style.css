@@ -133,3 +133,38 @@ a.download-button {
     50% { opacity: 0.5; }
     100% { opacity: 1; }
 }
+
+.excel-download-btn {
+    display: block;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.excel-download-btn:hover {
+    background-color: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.excel-download-btn:active {
+    transform: translateY(0);
+}
+
+.download-status {
+    margin-top: 10px;
+    font-style: italic;
+}
+
+.success-message {
+    color: #4CAF50;
+    font-weight: bold;
+}
